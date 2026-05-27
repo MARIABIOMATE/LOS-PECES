@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOS PECES - Test rápido</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --azul-fondo:#02314d;
+    --azul-medio:#0a567f;
+    --azul-claro:#1597c4;
+    --turquesa:#23d5c0;
+    --turquesa-claro:#7defdf;
+    --arena:#fff4d6;
+    --coral:#ff6b6b;
+    --verde:#2bd66a;
+    --verde-osc:#0f9c4a;
+    --rojo:#ff5874;
+    --rojo-osc:#d62f4d;
+    --amarillo:#ffd23f;
+    --blanco:#ffffff;
+    --texto-osc:#04324f;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    font-family:'Nunito',sans-serif;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(35,213,192,.35), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(21,151,196,.45), transparent 50%),
+      linear-gradient(180deg, var(--azul-medio) 0%, var(--azul-fondo) 100%);
+    color:var(--blanco);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* burbujas decorativas */
+  .burbuja{
+    position:fixed;
+    bottom:-60px;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.55), rgba(255,255,255,.06));
+    border:1px solid rgba(255,255,255,.18);
+    animation:subir linear infinite;
+    z-index:0;
+    pointer-events:none;
+  }
+  @keyframes subir{
+    0%{transform:translateY(0) translateX(0);opacity:0;}
+    10%{opacity:.7;}
+    90%{opacity:.5;}
+    100%{transform:translateY(-115vh) translateX(40px);opacity:0;}
+  }
+
+  .marco{
+    width:100%;
+    max-width:640px;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.18);
+    border-radius:28px;
+    padding:26px 24px 30px;
+    box-shadow:0 24px 60px rgba(0,0,0,.4);
+    backdrop-filter:blur(6px);
+    position:relative;
+    z-index:1;
+  }
+
+  h1{
+    font-family:'Fredoka',sans-serif;
+    font-weight:700;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    text-align:center;
+    line-height:1.05;
+  }
+
+  /* ---------- PANTALLA INICIO ---------- */
+  #inicio{text-align:center;animation:aparece .5s ease;}
+  #inicio .titulo-grande{
+    font-size:clamp(2.4rem,9vw,3.6rem);
+    background:linear-gradient(180deg,var(--turquesa-claro),var(--turquesa));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 4px 0 rgba(0,0,0,.15);
+    margin-bottom:6px;
+  }
+  #inicio .sub{
+    font-family:'Fredoka',sans-serif;
+    font-size:1.15rem;color:var(--arena);margin-bottom:22px;font-weight:500;
+  }
+  .tarjeta-info{
+    background:rgba(2,49,77,.55);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:18px;
+    padding:18px 20px;
+    margin:0 auto 24px;
+    text-align:left;
+    font-size:1rem;
+    line-height:1.6;
+    max-width:440px;
+  }
+  .tarjeta-info b{color:var(--turquesa-claro);}
+  .tarjeta-info .linea{display:flex;align-items:center;gap:10px;margin:6px 0;}
+  .punto{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
+  .punto.t{background:var(--turquesa);}
+  .punto.a{background:var(--amarillo);}
+  .punto.c{background:var(--coral);}
+
+  /* ---------- BOTONES ---------- */
+  .btn{
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:1.25rem;
+    letter-spacing:.5px;
+    border:none;
+    border-radius:50px;
+    padding:15px 42px;
+    cursor:pointer;
+    color:var(--texto-osc);
+    background:linear-gradient(180deg,var(--amarillo),#ffba08);
+    box-shadow:0 6px 0 #c98a00, 0 12px 22px rgba(0,0,0,.35);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c98a00,0 6px 12px rgba(0,0,0,.35);}
+
+  /* ---------- BARRA SUPERIOR QUIZ ---------- */
+  .barra-top{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:16px;gap:14px;
+  }
+  .contador{
+    font-family:'Fredoka',sans-serif;
+    font-size:.95rem;color:var(--arena);white-space:nowrap;font-weight:500;
+  }
+  .marcador{
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    background:var(--amarillo);color:var(--texto-osc);
+    padding:6px 16px;border-radius:30px;font-size:1rem;white-space:nowrap;
+    box-shadow:0 4px 0 #c98a00;
+  }
+  .progreso{
+    height:12px;width:100%;
+    background:rgba(0,0,0,.3);
+    border-radius:20px;overflow:hidden;margin-bottom:22px;
+    border:1px solid rgba(255,255,255,.15);
+  }
+  .progreso-relleno{
+    height:100%;width:0%;
+    background:linear-gradient(90deg,var(--turquesa),var(--turquesa-claro));
+    border-radius:20px;transition:width .4s ease;
+  }
+
+  /* ---------- PREGUNTA ---------- */
+  .etiqueta-tema{
+    display:inline-block;
+    font-family:'Fredoka',sans-serif;
+    font-size:.8rem;font-weight:500;letter-spacing:1px;text-transform:uppercase;
+    background:rgba(35,213,192,.2);
+    color:var(--turquesa-claro);
+    border:1px solid rgba(35,213,192,.4);
+    padding:4px 14px;border-radius:30px;margin-bottom:12px;
+  }
+  .pregunta{
+    font-family:'Fredoka',sans-serif;
+    font-weight:500;
+    font-size:clamp(1.3rem,4.6vw,1.7rem);
+    line-height:1.25;
+    margin-bottom:20px;
+    animation:aparece .35s ease;
+  }
+  .opciones{display:flex;flex-direction:column;gap:12px;}
+  .opcion{
+    font-family:'Nunito',sans-serif;
+    font-weight:700;
+    font-size:1.08rem;
+    text-align:left;
+    background:rgba(255,255,255,.95);
+    color:var(--texto-osc);
+    border:3px solid transparent;
+    border-radius:16px;
+    padding:15px 18px;
+    cursor:pointer;
+    transition:transform .1s ease, background .15s ease, border-color .15s ease;
+    box-shadow:0 5px 0 rgba(0,0,0,.25);
+    position:relative;
+  }
+  .opcion:hover:not(.bloqueada){transform:translateY(-2px);background:#fff;border-color:var(--turquesa);}
+  .opcion.bloqueada{cursor:default;}
+  .opcion.correcta{
+    background:linear-gradient(180deg,#a8f5c4,var(--verde));
+    border-color:var(--verde-osc);color:#063d1e;
+  }
+  .opcion.incorrecta{
+    background:linear-gradient(180deg,#ffc1cd,var(--rojo));
+    border-color:var(--rojo-osc);color:#4d0011;
+  }
+  .opcion .marca{
+    float:right;font-family:'Fredoka',sans-serif;font-weight:700;margin-left:10px;
+  }
+
+  /* ---------- FEEDBACK ---------- */
+  .feedback{
+    margin-top:18px;
+    border-radius:16px;
+    padding:14px 18px;
+    font-size:1.02rem;
+    line-height:1.5;
+    display:none;
+    animation:aparece .3s ease;
+  }
+  .feedback.ok{background:rgba(43,214,106,.18);border:1px solid var(--verde);}
+  .feedback.mal{background:rgba(255,88,116,.18);border:1px solid var(--rojo);}
+  .feedback .res{font-family:'Fredoka',sans-serif;font-weight:600;display:block;margin-bottom:4px;font-size:1.1rem;}
+  .feedback.ok .res{color:#9ff5bf;}
+  .feedback.mal .res{color:#ffb3c0;}
+
+  .pie-quiz{margin-top:20px;text-align:center;min-height:60px;}
+
+  /* ---------- RESULTADO ---------- */
+  #resultado{text-align:center;display:none;animation:aparece .5s ease;}
+  #resultado .titulo-grande{
+    font-family:'Fredoka',sans-serif;font-weight:700;
+    font-size:clamp(2rem,7vw,2.8rem);color:var(--turquesa-claro);margin-bottom:6px;
+  }
+  .circulo-nota{
+    width:170px;height:170px;border-radius:50%;
+    margin:18px auto;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:conic-gradient(var(--turquesa) var(--ang,0deg), rgba(255,255,255,.12) 0deg);
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+    position:relative;
+  }
+  .circulo-nota::before{
+    content:"";position:absolute;inset:14px;border-radius:50%;
+    background:var(--azul-fondo);
+  }
+  .circulo-nota .dato{position:relative;z-index:1;}
+  .circulo-nota .grande{font-family:'Fredoka',sans-serif;font-weight:700;font-size:2.6rem;color:var(--blanco);line-height:1;}
+  .circulo-nota .peq{font-family:'Nunito',sans-serif;font-weight:700;color:var(--arena);font-size:1rem;margin-top:4px;}
+  .mensaje-final{
+    font-family:'Fredoka',sans-serif;font-weight:500;
+    font-size:1.3rem;color:var(--arena);margin:8px 0 22px;
+  }
+
+  @keyframes aparece{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes latido{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+  .latido{animation:latido .4s ease;}
+
+  @media(max-width:480px){
+    .marco{padding:22px 16px 26px;border-radius:22px;}
+    .btn{font-size:1.1rem;padding:14px 34px;}
+    .opcion{font-size:1rem;padding:13px 15px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- burbujas decorativas (se generan por JS) -->
+
+<div class="marco">
+
+  <!-- ===== INICIO ===== -->
+  <section id="inicio">
+    <h1 class="titulo-grande">Los Peces</h1>
+    <p class="sub">Test rápido &middot; 1º ESO</p>
+    <div class="tarjeta-info">
+      <div class="linea"><span class="punto t"></span> <span>27 preguntas tipo test sobre <b>todo el tema</b>.</span></div>
+      <div class="linea"><span class="punto a"></span> <span>Acierta para sumar <b>puntos</b> y subir tu marcador.</span></div>
+      <div class="linea"><span class="punto c"></span> <span>Tras cada respuesta verás <b>la explicación</b>.</span></div>
+    </div>
+    <button class="btn" onclick="empezar()">¡Empezar!</button>
+  </section>
+
+  <!-- ===== QUIZ ===== -->
+  <section id="quiz" style="display:none;">
+    <div class="barra-top">
+      <span class="contador" id="contador">Pregunta 1 de 27</span>
+      <span class="marcador" id="marcador">0 puntos</span>
+    </div>
+    <div class="progreso"><div class="progreso-relleno" id="progreso"></div></div>
+
+    <span class="etiqueta-tema" id="tema">Tema</span>
+    <p class="pregunta" id="pregunta">...</p>
+    <div class="opciones" id="opciones"></div>
+
+    <div class="feedback" id="feedback">
+      <span class="res" id="feedback-res"></span>
+      <span id="feedback-texto"></span>
+    </div>
+
+    <div class="pie-quiz" id="pie"></div>
+  </section>
+
+  <!-- ===== RESULTADO ===== -->
+  <section id="resultado">
+    <h1 class="titulo-grande" id="res-titulo">¡Test terminado!</h1>
+    <div class="circulo-nota" id="circulo">
+      <div class="dato">
+        <div class="grande" id="res-aciertos">0/27</div>
+        <div class="peq" id="res-pct">0%</div>
+      </div>
+    </div>
+    <p class="mensaje-final" id="res-mensaje"></p>
+    <button class="btn" onclick="reiniciar()">Jugar otra vez</button>
+  </section>
+
+</div>
+
+<script>
+/* ====== CONTENIDO (fiel a la presentación "LOS PECES") ====== */
+const PREGUNTAS = [
+  // CARACTERÍSTICAS GENERALES
+  { tema:"Características generales",
+    q:"¿Qué tipo de animales son los peces?",
+    op:["Vertebrados acuáticos","Invertebrados terrestres","Mamíferos marinos"], c:0,
+    exp:"Los peces son vertebrados acuáticos con el cuerpo adaptado al nado." },
+  { tema:"Características generales",
+    q:"¿Qué forma tiene el cuerpo de los peces?",
+    op:["Forma redonda","Forma de huso (estrecho en los extremos y ancho en el centro)","Forma plana y cuadrada"], c:1,
+    exp:"Tiene forma de huso para deslizarse mejor por el agua." },
+  { tema:"Características generales",
+    q:"¿En qué se han transformado las extremidades de los peces?",
+    op:["En patas","En alas","En aletas"], c:2,
+    exp:"Sus extremidades están transformadas en aletas." },
+  { tema:"Características generales",
+    q:"¿Con qué está cubierta la piel de los peces?",
+    op:["Con plumas","Con escamas","Con pelo"], c:1,
+    exp:"La piel de los peces está cubierta de escamas." },
+  { tema:"Características generales",
+    q:"Su temperatura depende del ambiente. ¿Cómo se llaman estos animales?",
+    op:["Endotermos","Homeotermos","Ectotermos"], c:2,
+    exp:"Son ectotermos: su temperatura depende del ambiente." },
+  { tema:"Características generales",
+    q:"¿Cómo respiran los peces?",
+    op:["Por pulmones","Por branquias","Por la piel"], c:1,
+    exp:"Respiran por branquias, que toman el oxígeno del agua." },
+  { tema:"Características generales",
+    q:"¿Cómo es la reproducción de la mayoría de los peces?",
+    op:["Vivíparos con fecundación interna","Ovíparos con fecundación externa","Ovíparos con fecundación interna"], c:1,
+    exp:"La reproducción es sexual: en su mayoría ovíparos con fecundación externa." },
+
+  // EL CUERPO DE LOS PECES
+  { tema:"El cuerpo de los peces",
+    q:"¿Qué parte del cuerpo contiene los ojos, la boca, los orificios nasales y las branquias?",
+    op:["El tronco","La cabeza","La cola"], c:1,
+    exp:"La cabeza contiene los ojos, la boca, los orificios nasales y las branquias." },
+  { tema:"El cuerpo de los peces",
+    q:"¿Qué aleta usa el pez para impulsarse por el agua?",
+    op:["La aleta caudal","La aleta dorsal","Las aletas pectorales"], c:0,
+    exp:"La aleta caudal sirve para la propulsión del pez." },
+  { tema:"El cuerpo de los peces",
+    q:"¿En qué parte del cuerpo se encuentra la aleta dorsal?",
+    op:["En la cabeza","En la cola","En el tronco"], c:2,
+    exp:"La aleta dorsal se encuentra en el tronco." },
+  { tema:"El cuerpo de los peces",
+    q:"¿Cuál es la función de las escamas?",
+    op:["Ayudar a respirar","Proteger la piel","Impulsar al pez"], c:1,
+    exp:"Las escamas protegen la piel del pez." },
+  { tema:"El cuerpo de los peces",
+    q:"¿Qué es la línea lateral?",
+    op:["Un tipo de aleta","Una escama especial","Un órgano sensorial que detecta movimientos y presión en el agua"], c:2,
+    exp:"La línea lateral es un órgano sensorial que detecta movimientos y presión en el agua." },
+
+  // LA NUTRICIÓN
+  { tema:"La nutrición",
+    q:"¿Cómo se alimenta la mayoría de los peces?",
+    op:["Son herbívoros","Son carnívoros","No se alimentan"], c:1,
+    exp:"La mayoría son carnívoros (por ejemplo la dorada o la trucha)." },
+  { tema:"La nutrición",
+    q:"Los arenques y las sardinas, según su alimentación, son peces...",
+    op:["Carnívoros","Filtradores","Herbívoros"], c:1,
+    exp:"Algunos peces, como los arenques y las sardinas, son filtradores." },
+  { tema:"La nutrición",
+    q:"¿Qué utilizan los peces para detectar a sus presas?",
+    op:["El olfato","Las escamas","La línea lateral"], c:2,
+    exp:"Usan la línea lateral para detectar a sus presas." },
+
+  // RELACIÓN
+  { tema:"Relación",
+    q:"¿Con qué órgano perciben los peces las vibraciones y los cambios en el agua?",
+    op:["Con los ojos","Con la línea lateral","Con las aletas"], c:1,
+    exp:"Perciben las vibraciones y los cambios del agua con la línea lateral." },
+  { tema:"Relación",
+    q:"Gracias a la línea lateral, los peces pueden...",
+    op:["Orientarse sin necesidad de ver","Respirar fuera del agua","Cambiar de color"], c:0,
+    exp:"La línea lateral les permite orientarse sin necesidad de ver." },
+
+  // REPRODUCCIÓN
+  { tema:"Reproducción",
+    q:"¿Cómo nacen casi todos los peces?",
+    op:["Del cuerpo de la madre","De huevos (son ovíparos)","De semillas"], c:1,
+    exp:"Casi todos los peces son ovíparos: nacen de huevos." },
+  { tema:"Reproducción",
+    q:"¿Qué tipo de fecundación tienen los peces?",
+    op:["Interna","Externa","No tienen fecundación"], c:1,
+    exp:"Los peces tienen fecundación externa." },
+  { tema:"Reproducción",
+    q:"¿Qué ocurre en la fecundación externa de los peces?",
+    op:["Los huevos se desarrollan dentro de la madre","Los óvulos y espermatozoides se liberan al agua","No hace falta el macho"], c:1,
+    exp:"En la fecundación externa, los óvulos y los espermatozoides se liberan al agua." },
+
+  // CLASIFICACIÓN
+  { tema:"Clasificación",
+    q:"¿Cómo es el esqueleto de los peces cartilaginosos?",
+    op:["De hueso rígido","De cartílago (flexible)","No tienen esqueleto"], c:1,
+    exp:"Los peces cartilaginosos tienen un esqueleto de cartílago, que es flexible." },
+  { tema:"Clasificación",
+    q:"¿Cuál de estos es un pez cartilaginoso?",
+    op:["El atún","El tiburón","La merluza"], c:1,
+    exp:"Son cartilaginosos el tiburón, la raya y el torpedo." },
+  { tema:"Clasificación",
+    q:"¿Tienen opérculo los peces cartilaginosos?",
+    op:["Sí, siempre","No, sus branquias están al aire","Solo algunos"], c:1,
+    exp:"Los cartilaginosos no tienen opérculo: sus branquias están al aire." },
+  { tema:"Clasificación",
+    q:"¿Cómo son las dos mitades de la aleta caudal en los peces cartilaginosos?",
+    op:["Diferentes","Iguales","No tienen aleta caudal"], c:0,
+    exp:"En los cartilaginosos, las dos mitades de la aleta caudal son diferentes." },
+  { tema:"Clasificación",
+    q:"¿Cómo es el esqueleto de los peces óseos?",
+    op:["De hueso (más rígido)","De cartílago flexible","De escamas"], c:0,
+    exp:"Los peces óseos tienen un esqueleto de hueso, más rígido." },
+  { tema:"Clasificación",
+    q:"¿Cuál de estos es un pez óseo?",
+    op:["El tiburón","El pez payaso","La raya"], c:1,
+    exp:"Son óseos la merluza, el atún, el boquerón y el pez payaso." },
+  { tema:"Clasificación",
+    q:"¿Qué estructura protege las branquias de los peces óseos?",
+    op:["Las escamas","El opérculo","La línea lateral"], c:1,
+    exp:"En los peces óseos, las branquias están protegidas por el opérculo, una tapa ósea móvil." },
+  { tema:"Clasificación",
+    q:"¿Cómo son las dos mitades de la aleta caudal en los peces óseos?",
+    op:["Diferentes","Iguales","No tienen aleta caudal"], c:1,
+    exp:"En los peces óseos, las dos mitades de la aleta caudal son iguales." },
+];
+
+/* ====== ESTADO ====== */
+let orden=[], idx=0, puntos=0, aciertos=0, bloqueado=false;
+const TOTAL=PREGUNTAS.length;
+const PUNTOS_ACIERTO=10;
+
+const $=id=>document.getElementById(id);
+
+function barajar(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function empezar(){
+  orden = barajar([...Array(TOTAL).keys()]);
+  idx=0; puntos=0; aciertos=0;
+  $('inicio').style.display='none';
+  $('resultado').style.display='none';
+  $('quiz').style.display='block';
+  mostrar();
+}
+
+function mostrar(){
+  bloqueado=false;
+  const p = PREGUNTAS[ orden[idx] ];
+  $('contador').textContent = `Pregunta ${idx+1} de ${TOTAL}`;
+  $('marcador').textContent = `${puntos} puntos`;
+  $('progreso').style.width = ((idx)/TOTAL*100)+'%';
+  $('tema').textContent = p.tema;
+  $('pregunta').textContent = p.q;
+
+  // barajar opciones manteniendo cuál es la correcta
+  const indices = barajar([...Array(p.op.length).keys()]);
+  const cont = $('opciones'); cont.innerHTML='';
+  indices.forEach(i=>{
+    const btn=document.createElement('button');
+    btn.className='opcion';
+    btn.textContent=p.op[i];
+    btn.dataset.correcta = (i===p.c) ? "1":"0";
+    btn.onclick=()=>responder(btn);
+    cont.appendChild(btn);
+  });
+
+  $('feedback').style.display='none';
+  $('feedback').className='feedback';
+  $('pie').innerHTML='';
+}
+
+function responder(btn){
+  if(bloqueado) return;
+  bloqueado=true;
+  const p = PREGUNTAS[ orden[idx] ];
+  const acierto = btn.dataset.correcta==="1";
+
+  document.querySelectorAll('.opcion').forEach(o=>{
+    o.classList.add('bloqueada');
+    if(o.dataset.correcta==="1"){
+      o.classList.add('correcta');
+    }
+  });
+  if(!acierto){
+    btn.classList.add('incorrecta');
+  }
+
+  const fb=$('feedback');
+  if(acierto){
+    puntos += PUNTOS_ACIERTO; aciertos++;
+    $('marcador').textContent = `${puntos} puntos`;
+    $('marcador').classList.remove('latido'); void $('marcador').offsetWidth; $('marcador').classList.add('latido');
+    fb.className='feedback ok'; $('feedback-res').textContent='¡Correcto!';
+  }else{
+    fb.className='feedback mal'; $('feedback-res').textContent='No es correcta';
+  }
+  $('feedback-texto').textContent = p.exp;
+  fb.style.display='block';
+
+  const btnSig=document.createElement('button');
+  btnSig.className='btn';
+  btnSig.textContent = (idx+1<TOTAL) ? 'Siguiente' : 'Ver resultado';
+  btnSig.onclick=siguiente;
+  $('pie').appendChild(btnSig);
+}
+
+function siguiente(){
+  idx++;
+  if(idx<TOTAL){ mostrar(); }
+  else{ terminar(); }
+}
+
+function terminar(){
+  $('progreso').style.width='100%';
+  $('quiz').style.display='none';
+  $('resultado').style.display='block';
+  const pct = Math.round(aciertos/TOTAL*100);
+  $('res-aciertos').textContent = `${aciertos}/${TOTAL}`;
+  $('res-pct').textContent = `${pct}% de aciertos`;
+
+  // animar el círculo
+  const circ=$('circulo');
+  let a=0; const objetivo=pct*3.6;
+  const intv=setInterval(()=>{
+    a+=objetivo/30;
+    if(a>=objetivo){a=objetivo;clearInterval(intv);}
+    circ.style.setProperty('--ang', a+'deg');
+  },18);
+
+  let titulo, msg;
+  if(pct>=90){titulo='¡Eres un experto en peces!'; msg='Casi perfecto. ¡Enhorabuena!';}
+  else if(pct>=70){titulo='¡Muy bien!'; msg='Has aprendido mucho sobre los peces.';}
+  else if(pct>=50){titulo='¡Buen trabajo!'; msg='Vas por buen camino. Repasa y vuelve a intentarlo.';}
+  else{titulo='¡A seguir practicando!'; msg='Repasa el tema y juega otra vez para mejorar.';}
+  $('res-titulo').textContent=titulo;
+  $('res-mensaje').textContent=`${msg} Conseguiste ${puntos} puntos.`;
+}
+
+function reiniciar(){ empezar(); }
+
+/* ====== burbujas decorativas ====== */
+(function(){
+  const n=14;
+  for(let i=0;i<n;i++){
+    const b=document.createElement('div');
+    b.className='burbuja';
+    const size=8+Math.random()*34;
+    b.style.width=size+'px'; b.style.height=size+'px';
+    b.style.left=(Math.random()*100)+'vw';
+    b.style.animationDuration=(9+Math.random()*12)+'s';
+    b.style.animationDelay=(Math.random()*10)+'s';
+    document.body.appendChild(b);
+  }
+})();
+</script>
+</body>
+</html>
